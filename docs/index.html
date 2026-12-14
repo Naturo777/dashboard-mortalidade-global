@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mortalidade no mundo: os 5 maiores agentes (2017–2023)</title>
+  <meta name="description" content="Dashboard da mortalidade no mundo de 2017 a 2023: os 5 maiores agentes de morte, contexto regional, soluções e investimento público em saúde. Dados da OMS e do Banco Mundial.">
+  <link rel="stylesheet" href="css/style.css?v=4">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="js/conteudo.js?v=4" defer></script>
+  <script src="js/app.js?v=4" defer></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <span class="ponto" aria-hidden="true"></span>
+      <div>
+        <h1>Mortalidade no mundo</h1>
+        <p class="sub">Os 5 maiores agentes de morte · <span id="periodoLabel">2017–2023</span> · OMS e Banco Mundial</p>
+      </div>
+    </div>
+    <nav class="abas" aria-label="Seções">
+      <a href="#panorama">Panorama</a>
+      <a href="#agentes">Os 5 agentes</a>
+      <a href="#solucoes">Soluções e investimento</a>
+      <a href="#sobre">Dados</a>
+    </nav>
+  </header>
+
+  <form class="filtros" id="filtros" aria-label="Filtros">
+    <label>Ano
+      <select id="fAno"></select>
+    </label>
+    <label>Agente
+      <select id="fAgente"><option value="0">Todas as causas</option></select>
+    </label>
+    <label>Região
+      <select id="fRegiao"><option value="">Mundo</option></select>
+    </label>
+    <button type="reset" class="btn-link">Limpar filtros</button>
+  </form>
+
+  <main id="conteudo">
+    <!-- ============ PANORAMA ============ -->
+    <section id="panorama" class="grade-panorama">
+      <aside class="painel kpis" aria-label="Indicadores">
+        <h2 class="rotulo">Indicadores</h2>
+        <div class="kpi">
+          <p class="kpi-nome">Mortes no ano</p>
+          <p class="kpi-valor" id="kMortes">–</p>
+          <p class="kpi-nota" id="kMortesNota"></p>
+        </div>
+        <div class="kpi">
+          <p class="kpi-nome">Mortes por 100 mil habitantes</p>
+          <p class="kpi-valor" id="kTaxa">–</p>
+          <p class="kpi-nota" id="kTaxaNota"></p>
+        </div>
+        <div class="kpi">
+          <p class="kpi-nome">Peso dos 5 agentes</p>
+          <p class="kpi-valor" id="kPeso">–</p>
+          <p class="kpi-nota">das mortes por todas as causas</p>
+        </div>
+        <div class="kpi">
+          <p class="kpi-nome">Gasto público em saúde</p>
+          <p class="kpi-valor" id="kGasto">–</p>
+          <p class="kpi-nota" id="kGastoNota"></p>
+        </div>
+      </aside>
+
+      <section class="painel mapa-painel">
+        <header class="painel-cab">
+          <h2 class="rotulo" id="tituloMapa">Taxa de mortalidade por país</h2>
+          <span class="tag" id="tagMapa"></span>
+        </header>
+        <div class="mapa" id="mapa" role="img" aria-label="Mapa-múndi da taxa de mortalidade por país"></div>
+        <div class="escala" id="escala" aria-hidden="true"></div>
+        <p class="nota" id="notaMapa"></p>
+      </section>
+
+      <section class="painel ranking-painel">
+        <header class="painel-cab">
+          <h2 class="rotulo">Ranking dos agentes</h2>
+          <button type="button" class="btn-tabela" data-tabela="tblRanking">Tabela</button>
+        </header>
+        <div class="grafico"><canvas id="cRanking" role="img" aria-label="Mortes por agente no ano"></canvas></div>
+        <div class="tabela" id="tblRanking" hidden></div>
+        <div class="tabela paises" id="tblPaises"></div>
+      </section>
+
+      <section class="painel serie-painel">
+        <header class="painel-cab">
+          <h2 class="rotulo">Mortes por agente, 2017–2023 <span class="leve" id="serieEscopo"></span></h2>
+          <button type="button" class="btn-tabela" data-tabela="tblSerie">Tabela</button>
+        </header>
+        <div class="grafico alto"><canvas id="cSerie" role="img" aria-label="Série anual de mortes por agente"></canvas></div>
+        <div class="tabela" id="tblSerie" hidden></div>
+      </section>
+
+      <section class="painel regiao-painel">
+        <header class="painel-cab">
+          <h2 class="rotulo">Taxa por região <span class="leve">(mortes por 100 mil)</span></h2>
+        </header>
+        <div class="calor" id="calorRegiao"></div>
+      </section>
+    </section>
+
+    <!-- ============ OS 5 AGENTES ============ -->
+    <section id="agentes" class="bloco">
+      <header class="bloco-cab">
+        <h2>Os 5 maiores agentes de morte</h2>
+        <p>Ranking pela soma das mortes de 2017 a 2023 nas estimativas da OMS, agrupado em três categorias. Cada cartão traz a tendência e o contexto regional e social do aumento ou da queda.</p>
+      </header>
+      <div class="cartoes-agentes" id="cartoesAgentes"></div>
+    </section>
+
+    <!-- ============ SOLUÇÕES ============ -->
+    <section id="solucoes" class="bloco">
+      <header class="bloco-cab">
+        <h2>Soluções inteligentes e investimento</h2>
+        <p>Intervenções de melhor custo-benefício para cada agente, segundo a OMS, com o quanto os governos e a cooperação internacional estão investindo.</p>
+      </header>
+
+      <div class="investimento" id="investimento"></div>
+
+      <div class="grade-solucoes">
+        <section class="painel gasto-painel">
+          <header class="painel-cab">
+            <h2 class="rotulo">Gasto público em saúde por pessoa <span class="leve">(US$ correntes)</span></h2>
+            <button type="button" class="btn-tabela" data-tabela="tblGasto">Tabela</button>
+          </header>
+          <p class="nota" id="leadGasto"></p>
+          <div class="grafico alto"><canvas id="cGasto" role="img" aria-label="Gasto público em saúde por pessoa, por grupo de renda"></canvas></div>
+          <div class="tabela" id="tblGasto" hidden></div>
+        </section>
+
+        <section class="painel dispersao-painel">
+          <header class="painel-cab">
+            <h2 class="rotulo">Quem investe mais morre menos? <span class="leve" id="dispersaoAno"></span></h2>
+          </header>
+          <p class="nota" id="leadDispersao"></p>
+          <div class="grafico alto"><canvas id="cDispersao" role="img" aria-label="Gasto público por pessoa contra taxa de mortalidade padronizada, por país"></canvas></div>
+        </section>
+      </div>
+
+      <div class="cartoes-solucoes" id="cartoesSolucoes"></div>
+    </section>
+
+    <!-- ============ SOBRE ============ -->
+    <section id="sobre" class="painel sobre">
+      <h2 class="rotulo">Sobre os dados</h2>
+      <ul id="listaFontes"></ul>
+      <p class="credito">Projeto de portfólio de Marcelo Falcão · Atualizado em <span id="metaGerado"></span></p>
+    </section>
+  </main>
+  <div class="tooltip" id="tip" role="tooltip" hidden></div>
+</body>
+</html>

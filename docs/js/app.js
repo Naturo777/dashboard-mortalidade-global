@@ -7,7 +7,12 @@
   const COR_AGENTE = ["#e76624", "#338ced", "#d28e05", "#00a888", "#9887ef"];
   const CURTO = ["Coração", "AVC", "DPOC", "Pneumonias", "COVID-19"];
   // Sequencial laranja (um só matiz, escuro → claro sobre fundo escuro)
-  const RAMPA = ["#4a2c12", "#74400f", "#a1560d", "#cc6e10", "#f08c22", "#ffb45e", "#ffd8a6"];
+  // O primeiro degrau ficou mais claro: antes (#4a2c12) quase se confundia com o painel e com "sem dado"
+  const RAMPA = ["#653a14", "#844a10", "#a6590d", "#cc6e10", "#f08c22", "#ffb45e", "#ffd8a6"];
+  const TEXTO_ESCURO_A_PARTIR = 3; // do degrau 3 em diante o texto escuro tem contraste maior que 4,5:1
+  // "Peso de ..." com o artigo certo
+  const PESO_DE = ["Peso das doenças do coração", "Peso do AVC", "Peso da DPOC", "Peso das pneumonias", "Peso da COVID-19"];
+  const ANO_COVID = 2020;
   // Grupos de renda são ordinais: degraus do mesmo laranja
   const COR_RENDA = { LIC: "#ffd8a6", LMC: "#ffb45e", UMC: "#f08c22", HIC: "#b35f0e" };
   const TINTA = "#ececed", TINTA2 = "#a3a5aa", TINTA3 = "#7c7f86", GRADE = "#2c2e33", PAINEL = "#1e1f22";
@@ -40,6 +45,7 @@
     fetch("data/mundo.geojson").then((r) => r.json()),
   ]).then(([dados, geo]) => {
     D = dados; GEO = geo;
+    if (typeof Chart === "undefined") throw new Error("a biblioteca de gráficos (Chart.js) não carregou. Verifique a conexão e recarregue a página");
     preparar();
     montarFiltros();
     configurarChart();
@@ -235,6 +241,16 @@
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    // "sem dado" em hachura: não se confunde com o tom mais escuro da escala
+    const defs = document.createElementNS(ns, "defs");
+    const pat = document.createElementNS(ns, "pattern");
+    pat.setAttribute("id", "semDado"); pat.setAttribute("width", "4"); pat.setAttribute("height", "4");
+    pat.setAttribute("patternUnits", "userSpaceOnUse"); pat.setAttribute("patternTransform", "rotate(45)");
+    const fundoPat = document.createElementNS(ns, "rect");
+    fundoPat.setAttribute("width", "4"); fundoPat.setAttribute("height", "4"); fundoPat.setAttribute("fill", "#26282c");
+    const linha = document.createElementNS(ns, "rect");
+    linha.setAttribute("width", "1.4"); linha.setAttribute("height", "4"); linha.setAttribute("fill", "#4a4d54");
+    pat.append(fundoPat, linha); defs.appendChild(pat); svg.appendChild(defs);
     const indice = Object.fromEntries(paises.map((p) => [p.iso3, p]));
     const anel = (r) => r.map((c, k) => (k ? "L" : "M") + proj(c).map((v) => v.toFixed(1)).join(",")).join("") + "Z";
     GEO.features.forEach((f) => {
@@ -255,10 +271,7 @@
           mostrarTip(ev, p.nome, ext);
         });
         path.addEventListener("mouseleave", esconderTip);
-        path.addEventListener("click", () => {
-          estado.pais = estado.pais === p.i ? null : p.i;
-          atualizar();
-        });
+        path.addEventListener("click", () => escolherPais(p));
       } else {
         path.classList.add("sem-dado");
       }
@@ -268,6 +281,14 @@
     box.style.aspectRatio = `${W} / ${H}`;
     box.appendChild(svg);
   }
+
+  // Clicar num país fora da região filtrada limpa a região (antes o filtro continuava mostrando a outra)
+  function escolherPais(p) {
+    estado.pais = estado.pais === p.i ? null : p.i;
+    if (estado.pais != null && estado.regiao && p.regiao !== estado.regiao) estado.regiao = "";
+    atualizar();
+  }
+  const covidAntes = () => estado.agente === 5 && estado.ano < ANO_COVID;
 
   function valorMapa(i) {
     const a = estado.agente, ano = estado.ano;
@@ -301,21 +322,31 @@
     const pad = valorMapa(0).padronizada;
     document.getElementById("tituloMapa").textContent = `Mortes por 100 mil habitantes · ${ag}`;
     document.getElementById("tagMapa").textContent = estado.pais != null ? "País: " + paises[estado.pais].nome : String(estado.ano);
-    document.getElementById("notaMapa").textContent = pad
+    document.getElementById("notaMapa").textContent = covidAntes()
+      ? `A COVID-19 surgiu no fim de 2019: a OMS só estima mortes pela doença a partir de ${ANO_COVID}. Escolha outro ano ou outro agente.`
+      : pad
       ? "Taxa padronizada por idade: compara países com estruturas etárias diferentes. Cores em 7 faixas com o mesmo número de países. Clique em um país para filtrar."
-      : "Para 2017 e 2018 a OMS só publica a taxa bruta por país (sem padronizar por idade); países mais envelhecidos aparecem mais escuros. Clique em um país para filtrar.";
+      : "Para 2017 e 2018 a OMS só publica a taxa bruta por país (sem padronizar por idade); países mais envelhecidos aparecem mais claros. Clique em um país para filtrar.";
 
+    // Legenda em degraus, igual ao mapa: cada caixa é uma faixa, com o valor onde ela começa
     const esc = document.getElementById("escala");
     esc.textContent = "";
-    const min = Math.min(...valores.filter((v) => !isNaN(v)));
-    const max = Math.max(...valores.filter((v) => !isNaN(v)));
-    const a = document.createElement("span"); a.textContent = nf(0).format(min);
-    const barra = document.createElement("span"); barra.className = "barra";
-    barra.style.background = `linear-gradient(90deg, ${RAMPA.join(",")})`;
-    const b = document.createElement("span"); b.textContent = nf(0).format(max);
+    const validos = valores.filter((v) => !isNaN(v));
+    if (!covidAntes() && validos.length) {
+      const limites = [Math.min(...validos), ...cortes];
+      const fmtLim = (v) => (v < 10 ? nf(1).format(v) : nf(0).format(v));
+      const degraus = document.createElement("span"); degraus.className = "degraus";
+      RAMPA.forEach((c, k) => {
+        const d = document.createElement("span");
+        const sw = document.createElement("i"); sw.style.background = c;
+        const t = document.createElement("small"); t.textContent = (k ? "> " : "") + fmtLim(limites[k]);
+        d.append(sw, t); degraus.appendChild(d);
+      });
+      esc.appendChild(degraus);
+    }
     const sd = document.createElement("span"); sd.className = "sd";
     sd.appendChild(document.createElement("i")); sd.append("sem dado");
-    esc.append(a, barra, b, sd);
+    esc.appendChild(sd);
   }
 
   // ---------------------------------------------------------- KPIs
@@ -344,7 +375,7 @@
     const pesoEl = document.getElementById("kPeso");
     const pesoNome = pesoEl.previousElementSibling;
     if (agente) {
-      pesoNome.textContent = "Peso de " + CURTO[agente - 1];
+      pesoNome.textContent = PESO_DE[agente - 1];
       pesoEl.textContent = nf(1).format((m / total) * 100) + "%";
     } else {
       pesoNome.textContent = "Peso dos 5 agentes";
@@ -416,6 +447,12 @@
     const box = document.getElementById("tblPaises");
     box.textContent = "";
     if (estado.pais != null) return;
+    if (covidAntes()) {
+      const p = document.createElement("p"); p.className = "nota";
+      p.textContent = `Sem mortes por COVID-19 antes de ${ANO_COVID}.`;
+      box.appendChild(p);
+      return;
+    }
     const lista = paises.filter((p) => !estado.regiao || p.regiao === estado.regiao)
       .map((p) => ({ p, t: valorMapa(p.i).taxa }))
       .filter((x) => !isNaN(x.t) && x.t > 0)
@@ -494,7 +531,7 @@
         td.textContent = v < 10 ? nf(1).format(v) : nf(0).format(v);
         const nivel = max > 0 ? Math.min(RAMPA.length - 1, Math.floor((v / max) * (RAMPA.length - 1) + 0.0001)) : 0;
         td.style.background = RAMPA[nivel];
-        td.style.color = nivel >= 4 ? "#141517" : TINTA;
+        td.style.color = nivel >= TEXTO_ESCURO_A_PARTIR ? "#141517" : TINTA;
         if (estado.regiao === r) td.style.outline = "1.5px solid " + TINTA;
         td.addEventListener("mousemove", (ev) => mostrarTip(ev, REGIOES[r], [
           `${c.a ? A[c.a - 1].nome : "Todas as causas"}`,
@@ -738,7 +775,7 @@
           legend: { display: false },
           tooltip: { callbacks: { title: (c) => c[0].raw.p.nome, label: (c) => [` Gasto: ${fmtUS(c.raw.x)} por pessoa`, ` Mortalidade: ${nf(0).format(c.raw.y)} por 100 mil`] } },
         },
-        onClick: (_e, els) => { if (els.length) { const p = pts[els[0].index].p; estado.pais = estado.pais === p.i ? null : p.i; atualizar(); } },
+        onClick: (_e, els) => { if (els.length) escolherPais(pts[els[0].index].p); },
       },
     });
   }

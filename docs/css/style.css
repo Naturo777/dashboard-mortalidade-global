@@ -27,12 +27,26 @@ a:hover { color: #ffb25c; }
 h1, h2, h3 { margin: 0; font-weight: 600; }
 [hidden] { display: none !important; }
 
+/* Fundo: corredor de hospital com pessoas passando (js/fundo.js) */
+.fundo { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; overflow: hidden; background: #0b0f10; }
+.fundo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fundo .pessoas { filter: blur(0.6px); }
+.btn-fundo {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: 6px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--borda); color: var(--tinta-2);
+  border-radius: 999px; font: 12px var(--fonte); padding: 5px 11px; cursor: pointer;
+}
+.btn-fundo:hover { color: var(--tinta); }
+.btn-fundo[aria-pressed="false"] svg { opacity: 0.45; }
+
 /* ---------- topo ---------- */
 .topo {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   padding: 14px 24px;
   border-bottom: 1px solid var(--borda);
-  background: #18191b;
+  background: rgba(20, 21, 23, 0.78);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   position: sticky; top: 0; z-index: 20;
 }
 .marca { display: flex; align-items: center; gap: 12px; }
@@ -49,7 +63,9 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 /* ---------- filtros ---------- */
 .filtros {
   display: flex; gap: 12px; align-items: end; flex-wrap: wrap;
-  padding: 14px 24px 0;
+  margin: 14px 24px 0; padding: 10px 14px;
+  background: rgba(20, 21, 23, 0.72); border: 1px solid var(--borda); border-radius: var(--raio);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
 .filtros label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--tinta-2); text-transform: uppercase; letter-spacing: .6px; }
 .filtros select {
@@ -63,9 +79,10 @@ main { padding: 14px 24px 40px; display: flex; flex-direction: column; gap: 28px
 
 /* ---------- painéis ---------- */
 .painel {
-  background: var(--painel);
+  background: rgba(30, 31, 34, 0.9);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   padding: 14px 16px;
   min-width: 0;
 }
@@ -110,14 +127,18 @@ main { padding: 14px 24px 40px; display: flex; flex-direction: column; gap: 28px
 .mapa { position: relative; width: 100%; aspect-ratio: 2 / 1; }
 .mapa svg { width: 100%; height: 100%; display: block; }
 .mapa path { stroke: var(--painel); stroke-width: .5; cursor: pointer; transition: opacity .15s; }
-.mapa path.sem-dado { fill: #2b2d31; cursor: default; }
+.mapa path.sem-dado { fill: url(#semDado); cursor: default; }
 .mapa path:hover:not(.sem-dado) { stroke: var(--tinta); stroke-width: 1.2; }
 .mapa path.selecionado { stroke: var(--tinta); stroke-width: 1.5; }
 .mapa.com-regiao path.fora { opacity: .25; }
-.escala { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--tinta-2); margin-top: 6px; }
-.escala .barra { flex: 1; max-width: 260px; height: 8px; border-radius: 4px; }
-.escala .sd { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; }
-.escala .sd i { width: 10px; height: 10px; background: #2b2d31; border-radius: 2px; display: inline-block; }
+.escala { display: flex; align-items: flex-start; gap: 12px; font-size: 11.5px; color: var(--tinta-2); margin-top: 6px; flex-wrap: wrap; }
+.escala .degraus { display: flex; gap: 2px; flex: 1; max-width: 420px; min-width: 240px; }
+.escala .degraus > span { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.escala .degraus i { display: block; height: 9px; border-radius: 2px; }
+.escala .degraus small { font-size: 10.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.escala .sd { display: inline-flex; align-items: center; gap: 4px; }
+.escala .sd i { width: 12px; height: 9px; border-radius: 2px; display: inline-block;
+  background: repeating-linear-gradient(45deg, #26282c 0 2px, #4a4d54 2px 3px); }
 
 /* tabelas */
 .tabela { max-height: 280px; overflow: auto; }
@@ -137,7 +158,7 @@ main { padding: 14px 24px 40px; display: flex; flex-direction: column; gap: 28px
 .calor td { text-align: center; padding: 6px 2px; border-radius: 3px; cursor: default; }
 
 /* ---------- blocos ---------- */
-.bloco-cab { margin-bottom: 14px; max-width: 900px; }
+.bloco-cab { margin-bottom: 14px; max-width: 900px; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9); }
 .bloco-cab h2 { font-size: 20px; display: flex; align-items: center; gap: 10px; }
 .bloco-cab h2::before { content: ""; width: 4px; height: 20px; background: var(--laranja); border-radius: 2px; }
 .bloco-cab p { color: var(--tinta-2); margin: 6px 0 0; }
@@ -213,7 +234,9 @@ main { padding: 14px 24px 40px; display: flex; flex-direction: column; gap: 28px
   }
 }
 @media (max-width: 760px) {
-  .topo, .filtros, main { padding-left: 14px; padding-right: 14px; }
+  .topo, main { padding-left: 14px; padding-right: 14px; }
+  .filtros { margin-left: 14px; margin-right: 14px; }
+  .btn-fundo span { display: none; }
   .grade-panorama { grid-template-columns: 1fr; grid-template-areas: "kpis" "mapa" "ranking" "serie" "regiao"; }
   .topo { position: static; }
   .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }

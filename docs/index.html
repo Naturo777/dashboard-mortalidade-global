@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os males da humanidade: os 5 maiores agentes de morte (2017–2023)</title>
   <meta name="description" content="Dashboard da mortalidade no mundo de 2017 a 2023: os 5 maiores agentes de morte, contexto regional, soluções e investimento público em saúde. Dados da OMS e do Banco Mundial.">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-  <script src="js/conteudo.js?v=4" defer></script>
-  <script src="js/app.js?v=4" defer></script>
+  <script src="js/conteudo.js?v=5" defer></script>
+  <script src="js/app.js?v=5" defer></script>
+  <script src="js/fundo.js?v=5" defer></script>
 </head>
 <body>
+  <div class="fundo" id="fundoCorredor" aria-hidden="true"></div>
   <header class="topo">
     <div class="marca">
       <span class="ponto" aria-hidden="true"></span>
@@ -24,6 +26,10 @@
       <a href="#agentes">Os 5 agentes</a>
       <a href="#solucoes">Soluções e investimento</a>
       <a href="#sobre">Dados</a>
+      <button type="button" class="btn-fundo" id="btnCorredor" aria-pressed="true" hidden>
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm-1.5 5h3l1.5 5h-2l-.5 7h-2l-.5-7h-2l1.5-5Z"/></svg>
+        <span>Fundo animado</span>
+      </button>
     </nav>
   </header>
 

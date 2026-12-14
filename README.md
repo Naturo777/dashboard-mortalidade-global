@@ -1,4 +1,4 @@
-# Mortalidade no mundo: os 5 maiores agentes (2017–2023)
+# Os males da humanidade: os 5 maiores agentes de morte (2017–2023)
 
 Dashboard interativo sobre as causas de morte que mais mataram no mundo nos 7 anos mais recentes com estimativas oficiais completas. Para cada agente há o contexto regional e social da alta ou da queda. Uma seção reúne soluções de bom custo-benefício e quanto governos e doadores investem nelas.
 

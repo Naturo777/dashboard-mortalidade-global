@@ -15,7 +15,7 @@
   const ANO_COVID = 2020;
   // Grupos de renda são ordinais: degraus do mesmo laranja
   const COR_RENDA = { LIC: "#ffd8a6", LMC: "#ffb45e", UMC: "#f08c22", HIC: "#b35f0e" };
-  const TINTA = "#ececed", TINTA2 = "#a3a5aa", TINTA3 = "#7c7f86", GRADE = "#2c2e33", PAINEL = "#1e1f22";
+  const TINTA = "#ececed", TINTA2 = "#a3a5aa", TINTA3 = "#8d9097", GRADE = "#2c2e33", PAINEL = "#1e1f22";
 
   // ---------------------------------------------------------- formatação
   const nf = (d = 0) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: d, minimumFractionDigits: d });

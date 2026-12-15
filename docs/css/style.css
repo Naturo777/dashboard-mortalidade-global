@@ -6,11 +6,11 @@
   --grade: #2c2e33;
   --tinta: #ececed;
   --tinta-2: #a3a5aa;
-  --tinta-3: #7c7f86;
+  --tinta-3: #8d9097;
   --laranja: #f7931e;
   --laranja-escuro: #c46f0d;
   --raio: 6px;
-  --fonte: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -159,8 +159,7 @@ main { padding: 14px 24px 40px; display: flex; flex-direction: column; gap: 28px
 
 /* ---------- blocos ---------- */
 .bloco-cab { margin-bottom: 14px; max-width: 900px; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9); }
-.bloco-cab h2 { font-size: 20px; display: flex; align-items: center; gap: 10px; }
-.bloco-cab h2::before { content: ""; width: 4px; height: 20px; background: var(--laranja); border-radius: 2px; }
+.bloco-cab h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
 .bloco-cab p { color: var(--tinta-2); margin: 6px 0 0; }
 
 .cartoes-agentes { display: grid; gap: 14px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -185,7 +184,7 @@ main { padding: 14px 24px 40px; display: flex; flex-direction: column; gap: 28px
 /* soluções */
 .grade-solucoes { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom: 14px; }
 .investimento { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); margin-bottom: 14px; }
-.inv { border-left: 3px solid var(--laranja); }
+.inv { border: 1px solid rgba(247, 147, 30, 0.45); }
 .inv b { font-size: 24px; display: block; font-variant-numeric: tabular-nums; }
 .inv p { margin: 2px 0 6px; color: var(--tinta); font-size: 13px; }
 
